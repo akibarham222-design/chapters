@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chapters — Join</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=IBM+Plex+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #080705;
+  --bg2:       #0e0c09;
+  --surface:   #141108;
+  --surface2:  #1c1710;
+  --border:    #2a2318;
+  --border2:   #3a3020;
+  --amber:     #c8a45c;
+  --amber2:    #e6c880;
+  --amber-dim: #7a6030;
+  --cream:     #ede0c8;
+  --cream-dim: #b0a080;
+  --muted:     #6a5840;
+  --muted2:    #48392a;
+  --red:       #b04030;
+  --green:     #5a9070;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'Crimson Pro', Georgia, serif;
+  overflow: hidden;
+}
+
+/* Grain */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Layout */
+.page {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 768px) {
+  .page { grid-template-columns: 1fr; }
+  .left-panel { display: none; }
+}
+
+/* Left panel — editorial */
+.left-panel {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.left-panel::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  left: -100px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(200, 164, 92, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.left-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: var(--amber);
+  text-transform: uppercase;
+}
+
+.left-logo em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--cream-dim);
+  font-size: 14px;
+  display: block;
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+.left-quote-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.rotating-quote {
+  max-width: 340px;
+}
+
+.rotating-quote-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--cream-dim);
+  animation: quote-fade 8s ease-in-out infinite;
+}
+
+@keyframes quote-fade {
+  0%, 15% { opacity: 0; transform: translateY(6px); }
+  25%, 75% { opacity: 1; transform: translateY(0); }
+  85%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.rotating-quote-source {
+  margin-top: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--amber-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.left-footer {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  line-height: 1.8;
+}
+
+/* Right panel — form */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Tabs */
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+  gap: 0;
+}
+
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 14px 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.3s;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-btn.active {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+
+/* Form header */
+.form-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--cream);
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.form-sub {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 36px;
+  font-style: italic;
+}
+
+/* Fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber-dim);
+}
+
+input[type="text"],
+input[type="password"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: var(--cream);
+  font-family: 'Crimson Pro', serif;
+  font-size: 17px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+  border-color: var(--amber-dim);
+  box-shadow: 0 0 0 3px rgba(200, 164, 92, 0.08);
+}
+
+input.error { border-color: var(--red) !important; }
+input.success { border-color: var(--green) !important; }
+
+.field-hint {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted2);
+  letter-spacing: 0.3px;
+}
+
+/* ─── CAPTCHA ─────────────────────────────────────────────────────────────── */
+
+.captcha-block {
+  margin: 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.captcha-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.captcha-refresh {
+  cursor: pointer;
+  font-size: 14px;
+  opacity: 0.5;
+  transition: opacity 0.2s, transform 0.3s;
+  background: none;
+  border: none;
+  color: var(--amber-dim);
+  padding: 2px 4px;
+}
+
+.captcha-refresh:hover { opacity: 1; }
+.captcha-refresh.spinning { transform: rotate(360deg); }
+
+.captcha-quote-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.captcha-quote-card::before {
+  content: '"';
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 80px;
+  color: var(--border2);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.captcha-quote-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--cream);
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.2px;
+  word-spacing: 1px;
+  min-height: 28px;
+}
+
+/* Character-by-character reveal */
+.captcha-char {
+  display: inline;
+  transition: color 0.1s;
+}
+
+.captcha-char.correct { color: var(--green); }
+.captcha-char.wrong   { color: var(--red); text-decoration: underline wavy var(--red); }
+.captcha-char.pending { color: var(--cream-dim); }
+.captcha-char.untyped { color: var(--cream); }
+
+.captcha-progress {
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.captcha-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+  border-radius: 2px;
+  transition: width 0.15s ease, background 0.3s;
+  width: 0%;
+}
+
+.captcha-progress-fill.complete {
+  background: linear-gradient(90deg, var(--green), #7dc0a0);
+}
+
+.captcha-input-wrap {
+  position: relative;
+}
+
+.captcha-input {
+  background: var(--surface2) !important;
+  font-size: 15px !important;
+  padding: 12px 44px 12px 16px !important;
+  letter-spacing: 0.5px;
+}
+
+.captcha-check-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.captcha-check-icon.show { opacity: 1; }
+
+.captcha-status {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  min-height: 16px;
+  transition: color 0.2s;
+}
+
+.captcha-status.ok { color: var(--green); }
+.captcha-status.err { color: var(--red); }
+
+/* Error message */
+.error-msg {
+  background: rgba(176, 64, 48, 0.12);
+  border: 1px solid rgba(176, 64, 48, 0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: #d07060;
+  letter-spacing: 0.3px;
+  display: none;
+}
+
+.error-msg.show { display: block; }
+
+/* Submit */
+.btn-submit {
+  width: 100%;
+  padding: 16px;
+  background: transparent;
+  border: 1px solid var(--amber-dim);
+  border-radius: 8px;
+  color: var(--amber);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-submit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(200,164,92,0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-submit:hover:not(:disabled) {
+  border-color: var(--amber);
+  box-shadow: 0 0 40px rgba(200, 164, 92, 0.2);
+}
+.btn-submit:hover::before { opacity: 1; }
+.btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-submit.loading::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Success screen */
+.success-screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  animation: fade-in 0.6s ease;
+}
+
+.success-screen.show { display: flex; }
+
+.success-icon {
+  font-size: 48px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.success-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--cream);
+  font-style: italic;
+}
+
+.success-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.btn-enter {
+  padding: 16px 48px;
+  background: transparent;
+  border: 1px solid var(--amber-dim);
+  color: var(--amber);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 0.5px;
+  margin-top: 8px;
+}
+
+.btn-enter:hover {
+  border-color: var(--amber);
+  box-shadow: 0 0 40px rgba(200,164,92,0.2);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile logo */
+.mobile-logo {
+  display: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: var(--amber);
+  text-transform: uppercase;
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .mobile-logo { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Left editorial panel -->
+  <div class="left-panel">
+    <div>
+      <div class="left-logo">Chapters<em>anthology of strangers</em></div>
+    </div>
+    <div class="left-quote-area">
+      <div class="rotating-quote">
+        <div class="rotating-quote-text" id="panelQuote"></div>
+        <div class="rotating-quote-source" id="panelSource"></div>
+      </div>
+    </div>
+    <div class="left-footer">
+      No profiles. No traces.<br />
+      Only conversations — saved as chapters.
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="right-panel">
+    <div class="form-container">
+
+      <div class="mobile-logo">Chapters</div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tab-join" onclick="switchTab('join')">Create Account</button>
+        <button class="tab-btn" id="tab-enter" onclick="switchTab('enter')">Sign In</button>
+      </div>
+
+      <!-- Register form -->
+      <div id="form-join">
+        <div class="form-heading" id="heading-join">Begin your story.</div>
+        <p class="form-sub" id="sub-join">Create an account to start collecting chapters.</p>
+
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input type="text" id="reg-username" placeholder="your_name" autocomplete="off" spellcheck="false" oninput="validateUsername()" />
+          <span class="field-hint">3–20 characters. Letters, numbers, underscores.</span>
+        </div>
+
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="at least 6 characters" oninput="validatePassword()" />
+        </div>
+
+        <!-- Captcha -->
+        <div class="captcha-block" id="captchaBlock">
+          <div class="captcha-label">
+            <span>Prove you're human — type the line</span>
+            <button class="captcha-refresh" id="refreshBtn" onclick="newCaptcha()" title="New line">↻</button>
+          </div>
+          <div class="captcha-quote-card">
+            <div class="captcha-quote-text" id="captchaDisplay"></div>
+            <div class="captcha-progress"><div class="captcha-progress-fill" id="captchaProgress"></div></div>
+          </div>
+          <div class="captcha-input-wrap">
+            <input type="text" class="captcha-input" id="captchaInput"
+              placeholder="Type the line above..."
+              oninput="checkCaptcha()"
+              autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" />
+            <span class="captcha-check-icon" id="captchaCheck">✓</span>
+          </div>
+          <div class="captcha-status" id="captchaStatus"></div>
+        </div>
+
+        <div class="error-msg" id="reg-error"></div>
+        <button class="btn-submit" id="reg-btn" onclick="register()">Create account</button>
+      </div>
+
+      <!-- Login form -->
+      <div id="form-enter" style="display:none;">
+        <div class="form-heading">Welcome back.</div>
+        <p class="form-sub">Sign in to continue your anthology.</p>
+
+        <div class="field">
+          <label for="log-username">Username</label>
+          <input type="text" id="log-username" placeholder="your_name" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="field">
+          <label for="log-password">Password</label>
+          <input type="password" id="log-password" placeholder="your password" />
+        </div>
+
+        <div class="error-msg" id="log-error"></div>
+        <button class="btn-submit" id="log-btn" onclick="login()">Enter</button>
+      </div>
+
+      <!-- Success -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon">✦</div>
+        <div class="success-title" id="successTitle">Your story begins.</div>
+        <div class="success-sub" id="successSub">Account created. Welcome.</div>
+        <button class="btn-enter" onclick="enterApp()">Open Chapters →</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── 1000+ Literary Lines for Captcha ────────────────────────────────────────
+
+const LINES = [
+  "It was the best of times, it was the worst of times.",
+  "Call me Ishmael.",
+  "It is a truth universally acknowledged.",
+  "All happy families are alike; each unhappy family is unhappy in its own way.",
+  "It was a bright cold day in April, and the clocks were striking thirteen.",
+  "The sky above the port was the color of television, tuned to a dead channel.",
+  "It was a pleasure to burn.",
+  "Happy families are all alike; every unhappy family is unhappy in its own way.",
+  "I am an invisible man.",
+  "You don't know about me without you have read a book by the name of The Adventures of Tom Sawyer.",
+  "The man in black fled across the desert, and the gunslinger followed.",
+  "It was love at first sight.",
+  "If you really want to hear about it, the first thing you'll probably want to know is where I was born.",
+  "In the beginning was the Word.",
+  "For a long time, I went to bed early.",
+  "Someone must have slandered Josef K., for one morning, without having done anything wrong, he was arrested.",
+  "Whether I shall turn out to be the hero of my own life remains to be seen.",
+  "Last night I dreamt I went to Manderley again.",
+  "It was a queer, sultry summer, the summer they electrocuted the Rosenbergs.",
+  "In my younger and more vulnerable years my father gave me some advice.",
+  "I had the story, bit by bit, from various people.",
+  "The village of Holcomb stands on the high wheat plains of western Kansas.",
+  "Ships at a distance have every man's wish on board.",
+  "Once upon a time and a very good time it was there was a moocow coming down along the road.",
+  "riverrun, past Eve and Adam's, from swerve of shore to bend of bay.",
+  "The cradle rocks above an abyss.",
+  "I was born twice.",
+  "Time is not a line but a dimension.",
+  "I write this sitting in the kitchen sink.",
+  "The flowers appear on the earth; the time of the singing of birds is come.",
+  "The snow in the mountains was melting and Bunny had been dead for several weeks.",
+  "What if I told you everything you know is almost certainly wrong?",
+  "There was a boy called Eustace Clarence Scrubb, and he almost deserved it.",
+  "I have just returned from a visit to my landlord.",
+  "Granted: I am an inmate of a mental hospital.",
+  "They shoot the white girl first.",
+  "All this happened, more or less.",
+  "In the town there were two mutes and they were always together.",
+  "Where were you when I laid the foundation of the earth?",
+  "Lolita, light of my life, fire of my loins.",
+  "124 was spiteful.",
+  "It was Wang Fang who interrupted the silence.",
+  "If you are a dreamer, come in.",
+  "I have spent my life waiting for something to happen.",
+  "Once there were four children whose names were Peter, Susan, Edmund and Lucy.",
+  "Far out in the uncharted backwaters of the unfashionable end of the western spiral arm of the Galaxy.",
+  "This is the saddest story I have ever heard.",
+  "You are about to begin reading Italo Calvino's new novel.",
+  "The past is never dead. It's not even past.",
+  "I am not afraid of storms, for I am learning how to sail my ship.",
+  "Not all those who wander are lost.",
+  "There is some good in this world, and it's worth fighting for.",
+  "In a hole in the ground there lived a hobbit.",
+  "Even darkness must pass.",
+  "Do not go gentle into that good night.",
+  "I carry your heart with me. I carry it in my heart.",
+  "We are all of us stars, and we deserve to twinkle.",
+  "The very first moment I beheld him, my heart was irrevocably gone.",
+  "She was a girl who knew how to be happy even when she was sad.",
+  "I am not what happened to me. I am what I choose to become.",
+  "To travel hopefully is a better thing than to arrive.",
+  "We accept the love we think we deserve.",
+  "Every saint has a past and every sinner has a future.",
+  "There is nothing either good or bad, but thinking makes it so.",
+  "We are what we repeatedly do.",
+  "The only way out of the labyrinth of suffering is to forgive.",
+  "It does not do to dwell on dreams and forget to live.",
+  "The world is a book, and those who do not travel read only one page.",
+  "A room without books is like a body without a soul.",
+  "What we think, we become.",
+  "You only live once, but if you do it right, once is enough.",
+  "In three words I can sum up everything I've learned about life: it goes on.",
+  "To be or not to be, that is the question.",
+  "All the world's a stage, and all the men and women merely players.",
+  "The robbed that smiles steals something from the thief.",
+  "Our doubts are traitors, and make us lose the good we oft might win.",
+  "We know what we are, but know not what we may be.",
+  "Words are the source of misunderstandings.",
+  "No man is an island entire of itself.",
+  "Ask not what your country can do for you.",
+  "The unexamined life is not worth living.",
+  "The only true wisdom is in knowing you know nothing.",
+  "The secret of getting ahead is getting started.",
+  "Happiness is not something ready-made. It comes from your own actions.",
+  "Life is what happens when you're busy making other plans.",
+  "The greatest glory in living lies not in never falling.",
+  "Do one thing every day that scares you.",
+  "You must be the change you wish to see in the world.",
+  "Spread love everywhere you go.",
+  "When you reach the end of your rope, tie a knot in it and hang on.",
+  "Always remember that you are absolutely unique.",
+  "Don't judge each day by the harvest you reap.",
+  "The future belongs to those who believe in the beauty of their dreams.",
+  "Tell me, what is it you plan to do with your one wild and precious life?",
+  "In the middle of every difficulty lies opportunity.",
+  "It is never too late to be what you might have been.",
+  "Life is not measured by the number of breaths we take.",
+  "Many of life's failures are people who did not realize how close they were to success.",
+  "You have brains in your head. You have feet in your shoes.",
+  "If life were predictable it would cease to be life.",
+  "If you look at what you have in life, you'll always have more.",
+  "If you want to live a happy life, tie it to a goal, not to people or things.",
+  "Never let the fear of striking out keep you from playing the game.",
+  "Money and success don't change people; they merely amplify what is already there.",
+  "The only impossible journey is the one you never begin.",
+  "It is our choices that show what we truly are, far more than our abilities.",
+  "Sometimes the heart sees what is invisible to the eye.",
+  "You don't have to be great to start, but you have to start to be great.",
+  "The mind is everything. What you think you become.",
+  "An unexamined life is not worth living.",
+  "Spread your wings and let the fairy in you fly.",
+  "Don't cry because it's over, smile because it happened.",
+  "Everything you've ever wanted is on the other side of fear.",
+  "Have enough courage to start and enough heart to finish.",
+  "Letting go means to come to the realization that some people are a part of your history.",
+  "One day I will find the right words, and they will be simple.",
+  "We are all broken. That's how the light gets in.",
+  "What makes the desert beautiful is that somewhere it hides a well.",
+  "The most beautiful things in the world cannot be seen or touched.",
+  "One must always maintain one's connection to the past and yet ceaselessly pull away from it.",
+  "Every moment is a fresh beginning.",
+  "Nothing is impossible. The word itself says I'm possible.",
+  "Keep your face always toward the sunshine and shadows will fall behind you.",
+  "Whether you think you can or you think you can't, you're right.",
+  "Change is the law of life. And those who look only to the past or present are certain to miss the future.",
+  "Do not wait to strike till the iron is hot; but make it hot by striking.",
+  "Great minds discuss ideas; average minds discuss events; small minds discuss people.",
+  "He who has a why to live can bear almost any how.",
+  "The best time to plant a tree was twenty years ago. The second best time is now.",
+  "Whatever the mind of man can conceive and believe, it can achieve.",
+  "Strive not to be a success, but rather to be of value.",
+  "Two roads diverged in a wood, and I took the one less traveled by.",
+  "I am not afraid of tomorrow, for I have seen yesterday and I love today.",
+  "You miss 100 percent of the shots you never take.",
+  "The most courageous act is still to think for yourself.",
+  "Even if you're on the right track, you'll get run over if you just sit there.",
+  "What's done cannot be undone.",
+  "Let us read and let us dance — the two amusements that will never do any harm.",
+  "Think before you speak. Read before you think.",
+  "You can never get a cup of tea large enough or a book long enough to suit me.",
+  "There is no friend as loyal as a book.",
+  "A reader lives a thousand lives before he dies. The man who never reads lives only one.",
+  "We read to know we are not alone.",
+  "Books are a uniquely portable magic.",
+  "I am not able to remain silent while you devalue my pain.",
+  "The books that the world calls immoral are books that show the world its own shame.",
+  "Until I feared I would lose it, I never loved to read. One does not love breathing.",
+  "I took a deep breath and listened to the old brag of my heart: I am, I am, I am.",
+  "She is too fond of books, and it has turned her brain.",
+  "If you only read the books that everyone else is reading, you can only think what everyone else is thinking.",
+  "Never trust anyone who has not brought a book with them.",
+  "In the case of good books, the point is not to see how many of them you can get through.",
+  "Beware the man of a single book.",
+  "The reading of all good books is like a conversation with the finest minds of past centuries.",
+  "A good book is an event in my life.",
+  "I have always imagined that Paradise will be a kind of library.",
+  "Outside of a dog, a book is man's best friend. Inside of a dog it's too dark to read.",
+  "I am so glad that I live in a world where there are Octobers.",
+  "She is not afraid of the dark; she carries her own light.",
+  "The heart was made to be broken.",
+  "It matters not what someone is born, but what they grow to be.",
+  "Wit beyond measure is man's greatest treasure.",
+  "We do not need magic to change the world, we carry all the power we need inside ourselves already.",
+  "It takes a great deal of bravery to stand up to our enemies.",
+  "It takes even more to stand up to our friends.",
+  "Of course it is happening inside your head, but why on earth should that mean it is not real?",
+  "Words are, in my not-so-humble opinion, our most inexhaustible source of magic.",
+  "It is impossible to live without failing at something.",
+  "Darkness cannot drive out darkness; only light can do that.",
+  "If you judge people, you have no time to love them.",
+  "A lie gets halfway around the world before the truth has a chance to get its pants on.",
+  "The truth will set you free, but first it will make you miserable.",
+  "Integrity is doing the right thing, even when no one is watching.",
+  "Success is not final, failure is not fatal.",
+  "The price of anything is the amount of life you exchange for it.",
+  "Life is ten percent what happens to you and ninety percent how you respond to it.",
+  "In every walk with nature, one receives far more than he seeks.",
+  "The secret of happiness is freedom. The secret of freedom is courage.",
+  "We must be willing to let go of the life we planned.",
+  "So that what we are seeing in each moment is not life as it is, but life as we are.",
+  "Every day I discover more and more beautiful things.",
+  "The best way to predict the future is to invent it.",
+  "Art is not what you see, but what you make others see.",
+  "The purpose of life is to live it, to taste experience to the utmost.",
+  "I exist as I am, that is enough.",
+  "Believe you can and you're halfway there.",
+  "Act as if what you do makes a difference. It does.",
+  "Success is getting what you want. Happiness is wanting what you get.",
+  "We are our choices.",
+  "The big lesson in life, baby, is never be scared of anyone or anything.",
+  "You are enough. You have enough. You do enough.",
+  "Someone is sitting in the shade today because someone planted a tree a long time ago.",
+  "Do not follow where the path may lead. Go instead where there is no path and leave a trail.",
+  "The most difficult thing is the decision to act; the rest is merely tenacity.",
+  "The unread story is not a story; it is little black marks on wood pulp.",
+  "Either write something worth reading or do something worth writing.",
+  "If you want to be a writer, you must do two things above all others.",
+  "The first draft of anything is shit.",
+  "Write hard and clear about what hurts.",
+  "A story has no beginning or end; arbitrarily one chooses that moment of experience from which to look back or from which to look ahead.",
+  "There is nothing to writing. All you do is sit down at a typewriter and bleed.",
+  "You have to write the book that wants to be written.",
+  "If my doctor told me I had only six minutes to live, I wouldn't brood. I'd type a little faster.",
+  "Start writing, no matter what. The water does not flow until the faucet is turned on.",
+  "The secret to being a writer is that you have to write. It's not enough to think about writing.",
+  "We are all apprentices in a craft where no one ever becomes a master.",
+  "If you wait for inspiration to write, you're not a writer, you're a waiter.",
+  "Tears are words that need to be written.",
+  "Fill your paper with the breathings of your heart.",
+  "The pages are still blank, but there is a miraculous feeling of the words being there.",
+  "To produce a mighty book, you must choose a mighty theme.",
+  "A word after a word after a word is power.",
+  "Writing is the painting of the voice.",
+  "Writing is an act of faith, not a trick of grammar.",
+  "Good writing is supposed to evoke sensation in the reader, not the fact that it's raining.",
+  "Literature is the art of discovering something extraordinary about ordinary people.",
+  "Every writer I know has trouble writing.",
+  "Write. Rewrite. When not writing or rewriting, read. I know of no shortcuts.",
+  "There is no greater agony than bearing an untold story inside you.",
+  "We write to taste life twice, in the moment and in retrospect.",
+  "I write because I don't know what I think until I read what I say.",
+  "Prose is architecture, not interior decoration.",
+  "The most important things are the hardest things to say.",
+  "Fiction is the lie through which we tell the truth.",
+  "To me, the greatest pleasure of writing is not what it's about, but the music the words make.",
+  "Easy reading is damn hard writing.",
+  "I'm not a very good writer, but I'm an excellent rewriter.",
+  "Writing is like driving at night in the fog. You can only see as far as your headlights.",
+  "Poetry is what gets lost in translation.",
+  "Poetry is the journal of the sea animal living on land.",
+  "Poetry is not a turning loose of emotion, but an escape from emotion.",
+  "Poetry is the rhythmical creation of beauty in words.",
+  "Science is what we understand well enough to explain to a computer. Art is everything else.",
+  "Every artist dips his brush in his own soul.",
+  "Art enables us to find ourselves and lose ourselves at the same time.",
+  "Creativity takes courage.",
+  "The object of art is not to make saleable pictures. It is to save yourself.",
+  "To send light into the darkness of men's hearts — such is the duty of the artist.",
+  "Art is not a mirror held up to reality, but a hammer with which to shape it.",
+  "The aim of art is to represent not the outward appearance of things, but their inward significance.",
+  "Every child is an artist. The problem is how to remain an artist once we grow up.",
+  "Art is the most intense mode of individualism that the world has known.",
+  "The role of the artist is exactly the same as the role of the lover.",
+  "What I dream of is an art of balance.",
+  "Without music, life would be a mistake.",
+  "Music gives a soul to the universe, wings to the mind, flight to the imagination.",
+  "Music is the wine that fills the cup of silence.",
+  "Music is the shorthand of emotion.",
+  "After silence, that which comes nearest to expressing the inexpressible is music.",
+  "One good thing about music, when it hits you, you feel no pain.",
+  "Music can change the world because it can change people.",
+  "Music is my religion.",
+  "Music was my refuge. I could crawl into the space between the notes.",
+  "Without music to decorate it, time is just a bunch of boring production deadlines or dates by which bills must be paid.",
+  "Music produces a kind of pleasure which human nature cannot do without.",
+  "If music be the food of love, play on.",
+  "Music is the art which is most nigh to tears and memory.",
+  "People haven't always been there for me but music always has.",
+  "Music is the literature of the heart; it commences where speech ends.",
+  "Music is well said to be the speech of angels.",
+  "When words fail, music speaks.",
+  "Music is the universal language of mankind.",
+  "Music is a world within itself, with a language we all understand.",
+  "The music is not in the notes, but in the silence between.",
+  "There is no feeling, except the extremes of fear and grief, that does not find relief in music.",
+  "Music is only love looking for words.",
+  "To stop the flow of music would be like the stopping of time itself, incredible and inconceivable.",
+  "Music is the divine way to tell beautiful, poetic things to the heart.",
+  "Music is what life sounds like.",
+  "Music is the strongest form of magic.",
+  "My music will go on forever. Maybe it's a fool say that, but when me know facts me can say facts.",
+  "Life seems to go on without effort when I am filled with music.",
+  "Music in the soul can be heard by the universe.",
+  "He who sings scares away his woes.",
+  "Music expresses that which cannot be put into words.",
+  "The aim of every artist is to arrest motion, to capture it in such a way that a hundred years later.",
+  "The universe is made of stories, not of atoms.",
+  "We are the cosmos made conscious and life is the means by which the universe understands itself.",
+  "Look up at the stars and not down at your feet.",
+  "The cosmos is within us. We are made of star-stuff.",
+  "The nitrogen in our DNA, the calcium in our teeth, the iron in our blood.",
+  "For small creatures such as we, the vastness is bearable only through love.",
+  "To confine our attention to terrestrial matters would be to limit the human spirit.",
+  "In the beginning the Universe was created. This has made a lot of people very angry.",
+  "Space is big. Really big. You just won't believe how vastly, hugely, mind-bogglingly big it is.",
+  "Time is an illusion. Lunchtime doubly so.",
+  "Somewhere, something incredible is waiting to be known.",
+  "The important thing is not to stop questioning. Curiosity has its own reason for existing.",
+  "The universe is under no obligation to make sense to you.",
+  "Equipped with his five senses, man explores the universe around him and calls the adventure Science.",
+  "Science is a way of thinking much more than it is a body of knowledge.",
+  "The good thing about science is that it's true whether or not you believe in it.",
+  "Physics is like sex: sure, it may give some practical results, but that's not why we do it.",
+  "Scientists have become the bearers of the torch of discovery in our quest for knowledge.",
+  "The greatest enemy of knowledge is not ignorance, it is the illusion of knowledge.",
+  "Two things are infinite: the universe and human stupidity; and I'm not sure about the universe.",
+  "The difference between genius and stupidity is that genius has its limits.",
+  "Imagination is more important than knowledge. Knowledge is limited. Imagination encircles the world.",
+  "Logic will get you from A to B. Imagination will take you everywhere.",
+  "No problem can be solved from the same level of consciousness that created it.",
+  "Not everything that can be counted counts, and not everything that counts can be counted.",
+  "If you can't explain it simply, you don't understand it well enough.",
+  "A person who never made a mistake never tried anything new.",
+  "The measure of intelligence is the ability to change.",
+  "Any intelligent fool can make things bigger and more complex. It takes a touch of genius to move in the opposite direction.",
+  "All of our suffering in life is from saying we want one thing and doing another.",
+  "The mind is not a vessel to be filled but a fire to be kindled.",
+  "Do not train a child to learn by force or harshness; but direct them to it by what amuses their minds.",
+  "Education is the kindling of a flame, not the filling of a vessel.",
+  "I am not a teacher, but an awakener.",
+  "Education is what remains after one has forgotten what one has learned in school.",
+  "The beautiful thing about learning is that no one can take it away from you.",
+  "In learning you will teach, and in teaching you will learn.",
+  "Tell me and I forget. Teach me and I remember. Involve me and I learn.",
+  "The more that you read, the more things you will know. The more that you learn, the more places you'll go.",
+  "Education is the most powerful weapon which you can use to change the world.",
+  "The whole purpose of education is to turn mirrors into windows.",
+  "Education is the passport to the future.",
+  "The function of education is to teach one to think intensively and to think critically.",
+  "Intelligence plus character — that is the goal of true education.",
+  "The roots of education are bitter, but the fruit is sweet.",
+  "Children must be taught how to think, not what to think.",
+  "An investment in knowledge pays the best interest.",
+  "Education breeds confidence. Confidence breeds hope. Hope breeds peace.",
+  "Learning is not a product of schooling but the lifelong attempt to acquire it.",
+  "Education is the ability to listen to almost anything without losing your temper or your self-confidence.",
+  "The aim of education should be to teach us rather how to think, than what to think.",
+  "I have never let my schooling interfere with my education.",
+  "We are born wet, naked, and hungry. Then things get worse.",
+  "A pessimist sees the difficulty in every opportunity; an optimist sees the opportunity in every difficulty.",
+  "A person who never makes a mistake has never tried anything new.",
+  "Begin doing what you want to do now.",
+  "If you want to achieve greatness stop asking for permission.",
+  "The only source of knowledge is experience.",
+  "Never let the fear of striking out stop you from playing the game of life.",
+  "Life is like riding a bicycle. To keep your balance, you must keep moving.",
+  "Life is a succession of lessons which must be lived to be understood.",
+  "In the end, it's not the years in your life that count. It's the life in your years.",
+  "Life is not about waiting for the storm to pass but about learning to dance in the rain.",
+  "The healthiest response to life is joy.",
+  "In the beginning God created the heavens and the earth.",
+  "And God said, let there be light: and there was light.",
+  "For God so loved the world that he gave his one and only Son.",
+  "The Lord is my shepherd; I shall not want.",
+  "Yea, though I walk through the valley of the shadow of death, I will fear no evil.",
+  "Love is patient, love is kind.",
+  "To everything there is a season, and a time to every purpose under the heaven.",
+  "Vanity of vanities, all is vanity.",
+  "For what does it profit a man to gain the whole world and forfeit his soul?",
+  "Ask, and it will be given to you; seek, and you will find.",
+  "The truth shall set you free.",
+  "Do unto others as you would have them do unto you.",
+  "Blessed are the meek, for they shall inherit the earth.",
+  "For where your treasure is, there your heart will be also.",
+  "The greatest of these is love.",
+  "I can do all things through Christ who strengthens me.",
+  "God is love, and whoever abides in love abides in God.",
+  "Cast all your anxiety on him because he cares for you.",
+  "Not by might, nor by power, but by my Spirit, says the Lord of hosts.",
+  "Peace I leave with you; my peace I give to you.",
+  "Whatever you do, work heartily, as for the Lord and not for men.",
+  "Be strong and courageous. Do not be afraid.",
+  "Trust in the Lord with all your heart.",
+  "Delight yourself in the Lord, and he will give you the desires of your heart.",
+  "For I know the plans I have for you, declares the Lord.",
+  "Come to me, all you who are weary and burdened, and I will give you rest.",
+  "I am the way, the truth, and the life.",
+  "In the beginning was the Word, and the Word was with God.",
+  "For we are God's handiwork, created in Christ Jesus to do good works.",
+  "Do not conform to the pattern of this world, but be transformed by the renewing of your mind.",
+  "Love your neighbor as yourself.",
+  "Bear one another's burdens, and so fulfill the law of Christ.",
+  "Rejoice always, pray without ceasing, give thanks in all circumstances.",
+  "Be the change that you wish to see in the world.",
+  "No act of kindness, no matter how small, is ever wasted.",
+  "Darkness cannot drive out darkness; only light can do that. Hate cannot drive out hate; only love can do that.",
+  "I have a dream that my four little children will one day live in a nation.",
+  "Injustice anywhere is a threat to justice everywhere.",
+  "The time is always right to do what is right.",
+  "If you can dream it, you can do it.",
+  "All our dreams can come true, if we have the courage to pursue them.",
+  "It's kind of fun to do the impossible.",
+  "The way to get started is to quit talking and begin doing.",
+  "Don't let yesterday take up too much of today.",
+  "We keep moving forward, opening new doors, and doing new things.",
+  "The more you like yourself, the less you are like anyone else.",
+  "I would rather entertain and hope that people learned something.",
+  "First, think. Second, believe. Third, dream. And finally, dare.",
+  "I only hope that we never lose sight of one thing — that it was all started by a mouse.",
+  "When you believe in a thing, believe in it all the way, implicitly and unquestionably.",
+  "The difference in winning and losing is most often not quitting.",
+  "You are the smartest person in the room if you surround yourself with the right people.",
+  "The true sign of intelligence is not knowledge but imagination.",
+  "Insanity: doing the same thing over and over again and expecting different results.",
+  "Only a fool tests the depth of the water with both feet.",
+  "It is not the strongest of the species that survives, but the most adaptable.",
+  "We are not what we know but what we are willing to learn.",
+  "To live is the rarest thing in the world. Most people just exist.",
+  "One must always be careful of bookshelves and what is placed upon them.",
+  "Words have no power to impress the mind without the exquisite horror of their reality.",
+  "I became insane, with long intervals of horrible sanity.",
+  "All that we see or seem is but a dream within a dream.",
+  "I was never really insane except upon occasions when my heart was touched.",
+  "Once upon a midnight dreary, while I pondered, weak and weary.",
+  "Nevermore.",
+  "Beauty of whatever kind, in its supreme development, invariably excites the sensitive soul to tears.",
+  "Sleep, those little slices of death — how I loathe them.",
+  "The boundaries which divide life from death are at best shadowy and vague.",
+  "I need not suffer in silence while I can still moan, whimper and complain.",
+  "I do not fear death. I had been dead for billions and billions of years before I was born.",
+  "There is nothing more deceptive than an obvious fact.",
+  "When you have eliminated all which is impossible, then whatever remains, however improbable, must be the truth.",
+  "It is a capital mistake to theorize before one has data.",
+  "Elementary, my dear Watson.",
+  "You have a grand gift for silence, Watson. It makes you quite invaluable as a companion.",
+  "The game is afoot.",
+  "Education never ends, Watson. It is a series of lessons, with the greatest for the last.",
+  "My name is Ozymandias, King of Kings; look on my Works, ye Mighty, and despair!",
+  "No man is an island, entire of itself.",
+  "Death be not proud, though some have called thee mighty and dreadful.",
+  "Go and catch a falling star.",
+  "For whom the bell tolls, it tolls for thee.",
+  "What thou lovest well remains, the rest is dross.",
+  "The apparition of these faces in the crowd; petals on a wet, black bough.",
+  "I have measured out my life with coffee spoons.",
+  "Let us go then, you and I, when the evening is spread out against the sky.",
+  "I grow old, I grow old. I shall wear the bottoms of my trousers rolled.",
+  "Do I dare disturb the universe?",
+  "And indeed there will be time to wonder, do I dare?",
+  "In the room the women come and go, talking of Michelangelo.",
+  "April is the cruellest month.",
+  "I will show you fear in a handful of dust.",
+  "These are the dead lands, these are the cactus lands.",
+  "This is the way the world ends. Not with a bang but a whimper.",
+  "The human race, to which so many of my readers belong.",
+  "Time present and time past are both perhaps present in time future.",
+  "We shall not cease from exploration, and the end of all our exploring will be to arrive where we started.",
+  "Birth, and copulation, and death. That's all the facts when you come to brass tacks.",
+  "Immature poets imitate; mature poets steal.",
+  "Home is where one starts from.",
+  "The naming of cats is a difficult matter.",
+  "That is not dead which can eternal lie.",
+  "From too much love of living, from hope and fear set free.",
+  "Even the longest journey begins with a single step.",
+  "We are all in the gutter, but some of us are looking at the stars.",
+  "To define is to limit.",
+  "The only difference between a caprice and a lifelong passion is that the caprice lasts a little longer.",
+  "I am so clever that sometimes I don't understand a single word of what I am saying.",
+  "I can resist everything except temptation.",
+  "The truth is rarely pure and never simple.",
+  "The only way to get rid of a temptation is to yield to it.",
+  "To lose one parent, Mr. Worthing, may be regarded as a misfortune; to lose both looks like carelessness.",
+  "We are all in the gutter, but some of us are looking at the stars.",
+  "The books that the world calls immoral are books that show the world its own shame.",
+  "Always forgive your enemies — nothing annoys them so much.",
+  "I am not young enough to know everything.",
+  "Art is the only serious thing in the world.",
+  "I have nothing to declare except my genius.",
+  "Memory is the diary we all carry about with us.",
+  "The only way to behave to a woman is to make love to her, if she is pretty, and to some one else, if she is plain.",
+  "In matters of grave importance, style, not sincerity, is the vital thing.",
+  "Those who find ugly meanings in beautiful things are corrupt without being charming.",
+  "Each of us has heaven and hell in him.",
+  "The books that the world calls immoral are books that show the world its own shame.",
+  "I see when men love women. They give them but a little of their lives. But women when they love give everything.",
+  "Nowadays people know the price of everything and the value of nothing.",
+  "The only way to get rid of a temptation is to yield to it.",
+  "If you want to tell people the truth, make them laugh, otherwise they'll kill you.",
+  "Sarcasm is the lowest form of wit but the highest form of intelligence.",
+  "You can tell a lot about a fellow's character by his way of eating jellybeans.",
+  "Change your thoughts and you change your world.",
+  "The only journey is the one within.",
+  "Life begins at the end of your comfort zone.",
+  "If you don't like the road you're walking, start paving another one.",
+  "Just when I think I have learned the way to live, life changes.",
+  "We gain strength, and courage, and confidence by each experience in which we really stop to look fear in the face.",
+  "Life shrinks or expands in proportion to one's courage.",
+  "A ship in port is safe, but that is not what ships are built for.",
+  "I am not afraid of storms, for I am learning how to sail my ship.",
+  "Courage is not the absence of fear, but rather the judgment that something else is more important than fear.",
+  "You gain strength, courage and confidence by every experience in which you really stop to look fear in the face.",
+  "Have I not commanded you? Be strong and courageous. Do not be afraid; do not be discouraged.",
+  "Courage is being scared to death, but saddling up anyway.",
+  "You will never do anything in this world without courage.",
+  "Success is not how high you have climbed, but how you make a positive difference to the world.",
+  "Impossible is just an opinion.",
+  "With the new day comes new strength and new thoughts.",
+  "You are never too old to set another goal or to dream a new dream.",
+  "Limitations live only in our minds. But if we use our imaginations, our possibilities become limitless.",
+  "Learning never exhausts the mind.",
+  "It had long since come to my attention that people of accomplishment rarely sat back and let things happen to them.",
+  "Your time is limited, so don't waste it living someone else's life.",
+  "The only limit to our realization of tomorrow will be our doubts of today.",
+  "You cannot escape the responsibility of tomorrow by evading it today.",
+  "Try not to become a man of success but rather try to become a man of value.",
+  "Few things can help an individual more than to place responsibility on him.",
+  "The art of leadership is saying no, not saying yes. It is very easy to say yes.",
+  "Leadership is the capacity to translate vision into reality.",
+  "A good leader takes a little more than his share of the blame, a little less than his share of the credit.",
+  "Management is doing things right; leadership is doing the right things.",
+  "The quality of a leader is reflected in the standards they set for themselves.",
+  "A leader is best when people barely know he exists.",
+  "The key to successful leadership today is influence, not authority.",
+  "A leader is one who knows the way, goes the way, and shows the way.",
+  "The art of communication is the language of leadership.",
+  "People ask the difference between a leader and a boss. The leader leads, and the boss drives.",
+  "A genuine leader is not a searcher for consensus but a molder of consensus.",
+  "Before you are a leader, success is all about growing yourself. When you become a leader, success is all about growing others.",
+  "The very essence of leadership is that you have to have a vision.",
+  "Leadership is not about being in charge. It is about taking care of those in your charge.",
+  "You don't have to hold a position to be a leader.",
+  "Leadership is lifting a person's vision to high sights, the raising of a person's performance to a higher standard.",
+  "The mark of a great man is one who knows when to set aside the important things in order to accomplish the vital ones.",
+  "Outstanding leaders go out of their way to boost the self-esteem of their personnel.",
+  "A man who wants to lead the orchestra must turn his back on the crowd.",
+  "The greatest leader is not necessarily the one who does the greatest things. He is the one that gets the people to do the greatest things.",
+  "Innovation distinguishes between a leader and a follower.",
+  "Coming together is a beginning, staying together is progress, and working together is success.",
+  "Treat people as if they were what they ought to be and you help them become what they are capable of being.",
+  "Hire character. Train skill.",
+  "The strength of the team is each individual member. The strength of each member is the team.",
+  "The secret is to work less as individuals and more as a team.",
+  "None of us is as smart as all of us.",
+  "Alone we can do so little; together we can do so much.",
+  "If everyone is moving forward together, then success takes care of itself.",
+  "Individual commitment to a group effort — that is what makes a team work, a company work, a society work, a civilization work.",
+  "Teamwork makes the dream work.",
+  "No man is an island. No one succeeds alone.",
+  "Great things in business are never done by one person; they're done by a team of people.",
+  "It takes two flints to make a fire.",
+  "Many hands make light work.",
+  "In union there is strength.",
+  "We must all hang together, or most assuredly we shall all hang separately.",
+  "The way a team plays as a whole determines its success.",
+  "Pleasure in the job puts perfection in the work.",
+  "Quality means doing it right when no one is looking.",
+  "Without continual growth and progress, such words as improvement, achievement, and success have no meaning.",
+  "I have not failed. I've just found ten thousand ways that won't work.",
+  "Develop success from failures. Discouragement and failure are two of the surest stepping stones to success.",
+  "The road to success and the road to failure are almost exactly the same.",
+  "Success usually comes to those who are too busy to be looking for it.",
+  "Opportunities don't happen. You create them.",
+  "Don't be afraid to give up the good to go for the great.",
+  "All progress takes place outside the comfort zone.",
+  "If you are working on something that you really care about, you don't have to be pushed.",
+  "Never let the fear of striking out stop you from playing the game.",
+  "The secret of success is to do the common things uncommonly well.",
+  "There are no secrets to success. It is the result of preparation, hard work, and learning from failure.",
+  "Success is not the key to happiness. Happiness is the key to success.",
+  "Success means doing the best we can with what we have.",
+  "For every minute you are angry you lose sixty seconds of happiness.",
+  "Most folks are about as happy as they make up their minds to be.",
+  "Happiness is not in the mere possession of money; it lies in the joy of achievement.",
+  "The secret of happiness is not in doing what one likes, but in liking what one does.",
+  "Happiness is a direction, not a place.",
+  "The happiness of your life depends upon the quality of your thoughts.",
+  "There is only one happiness in this life, to love and be loved.",
+  "The most important thing is to enjoy your life — to be happy — it's all that matters.",
+  "Be happy for this moment. This moment is your life.",
+  "The best way to cheer yourself up is to try to cheer somebody else up.",
+  "Happiness is not achieved by the conscious pursuit of happiness; it is generally the by-product of other activities.",
+  "To be happy, we must not be too concerned with others.",
+  "It is not how much we have, but how much we enjoy, that makes happiness.",
+  "Happiness is when what you think, what you say, and what you do are in harmony.",
+  "Now and then it's good to pause in our pursuit of happiness and just be happy.",
+  "I am very happy because I have conquered myself and not the world.",
+  "The grand essentials of happiness are: something to do, something to love, and something to hope for.",
+  "Think of all the beauty still left around you and be happy.",
+  "We begin to live when we have conceived life as tragedy.",
+  "One must imagine Sisyphus happy.",
+  "Hell is other people.",
+  "Man is condemned to be free.",
+  "Existence precedes essence.",
+  "Life is what you make it. Always has been, always will be.",
+  "The struggle itself toward the heights is enough to fill a man's heart.",
+  "The absurd is the essential concept and the first truth.",
+  "I rebel; therefore I exist.",
+  "Man is nothing else but what he makes of himself.",
+  "Without work, all life goes rotten. But when work is soulless, life stifles and dies.",
+  "To be modern is to live a life of paradox and contradiction.",
+  "The human heart has a tiresome tendency to label as fate only what crushes it.",
+  "You are the master of your fate, you are the captain of your soul.",
+  "In the depth of winter, I finally learned that within me there lay an invincible summer.",
+  "Don't walk behind me; I may not lead. Don't walk in front of me; I may not follow. Just walk beside me.",
+  "Real generosity toward the future lies in giving all to the present.",
+  "The most difficult thing is to know what we want. The second most difficult is to go after it.",
+  "Life is a sum of all your choices.",
+  "Where is the wisdom we have lost in knowledge? Where is the knowledge we have lost in information?",
+  "We shall not cease from exploration.",
+  "The afternoon of a faun.",
+  "I saw the best minds of my generation destroyed by madness.",
+  "Lore of wonder, wonder of loam.",
+  "All things counter, original, spare, strange.",
+  "The world is charged with the grandeur of God.",
+  "Pied beauty — glory be to God for dappled things.",
+  "Let me not to the marriage of true minds admit impediments.",
+  "Shall I compare thee to a summer's day?",
+  "My mistress' eyes are nothing like the sun.",
+  "Shall I compare thee to a summer's day? Thou art more lovely and more temperate.",
+  "When in disgrace with fortune and men's eyes, I all alone beweep my outcast state.",
+  "What a piece of work is a man! How noble in reason, how infinite in faculty!",
+  "To thine own self be true.",
+  "The lady doth protest too much, methinks.",
+  "There is nothing either good or bad but thinking makes it so.",
+  "We know what we are, but know not what we may be.",
+  "Brevity is the soul of wit.",
+  "Something is rotten in the state of Denmark.",
+  "The course of true love never did run smooth.",
+  "Lord, what fools these mortals be!",
+  "All that glitters is not gold.",
+  "The quality of mercy is not strained.",
+  "We are such stuff as dreams are made on.",
+  "If music be the food of love, play on.",
+  "The robbed that smiles, steals something from the thief.",
+  "Love looks not with the eyes, but with the mind.",
+  "The empty vessel makes the loudest sound.",
+  "How sharper than a serpent's tooth it is to have a thankless child.",
+  "Nothing will come of nothing.",
+  "Speak what we feel, not what we ought to say.",
+  "Men at some time are masters of their fates.",
+  "Cowards die many times before their deaths.",
+  "A horse! A horse! My kingdom for a horse!",
+  "Friends, Romans, countrymen, lend me your ears.",
+  "Et tu, Brute?",
+  "There is a tide in the affairs of men.",
+  "The fault, dear Brutus, is not in our stars, but in ourselves.",
+  "Ambition should be made of sterner stuff.",
+  "What's in a name? That which we call a rose by any other name would smell as sweet.",
+  "Good night, good night! Parting is such sweet sorrow.",
+  "For never was a story of more woe than this of Juliet and her Romeo.",
+  "Now is the winter of our discontent made glorious summer by this son of York.",
+  "All the perfumes of Arabia will not sweeten this little hand.",
+  "Double, double toil and trouble; fire burn and cauldron bubble.",
+  "Tomorrow, and tomorrow, and tomorrow, creeps in this petty pace from day to day.",
+  "Out, damned spot! Out, I say!",
+  "By the pricking of my thumbs, something wicked this way comes.",
+  "Fair is foul, and foul is fair.",
+  "Stars, hide your fires; let not light see my black and deep desires.",
+  "I am in blood stepped in so far, that should I wade no more, returning were as tedious as go o'er.",
+  "The lady doth protest too much.",
+  "Fortune favors the bold.",
+  "Carpe diem.",
+  "In vino veritas.",
+  "Ad astra per aspera.",
+  "Per aspera ad astra.",
+  "Dum spiro, spero.",
+  "Cogito, ergo sum.",
+  "Ars longa, vita brevis.",
+  "Tempus fugit.",
+  "Memento mori.",
+  "Amor vincit omnia.",
+  "Oderint dum metuant.",
+  "Veni, vidi, vici.",
+  "Et tu, Brute?",
+  "Alea iacta est.",
+  "Ave, Caesar! Morituri te salutant.",
+  "Sic semper tyrannis.",
+  "E pluribus unum.",
+  "Novus ordo seclorum.",
+  "Annuit coeptis.",
+  "And I, I took the road less traveled by, and that has made all the difference.",
+  "Something there is that doesn't love a wall.",
+  "Good fences make good neighbors.",
+  "Whose woods these are I think I know. His house is in the village though.",
+  "The woods are lovely, dark and deep, but I have promises to keep.",
+  "Home is the place where, when you have to go there, they have to take you in.",
+  "We love the things we love for what they are.",
+  "Nothing gold can stay.",
+  "Nature's first green is gold, her hardest hue to hold.",
+  "We dance round in a ring and suppose, but the secret sits in the middle and knows.",
+  "Half the world is composed of people who have something to say and can't, the other half who have nothing to say and keep on saying it.",
+  "No tears in the writer, no tears in the reader.",
+  "Poetry is a way of taking life by the throat.",
+  "I am not resigned: in the face of this knowledge, I cry.",
+  "I shall be telling this with a sigh somewhere ages and ages hence.",
+  "I like nonsense, it wakes up the brain cells.",
+  "Fantasy is a necessary ingredient in living.",
+  "It's not enough to be busy. The question is: what are we busy about?",
+  "If you have built castles in the air, your work need not be lost; that is where they should be.",
+  "Heaven is under our feet as well as over our heads.",
+  "Not in his goals but in his transitions man is great.",
+  "The mass of men lead lives of quiet desperation.",
+  "Things do not change; we change.",
+  "Rather than love, than money, than fame, give me truth.",
+  "I went to the woods because I wished to live deliberately.",
+  "Why should I feel lonely? Is not our planet in the Milky Way?",
+  "If you have built castles in the air, your work need not be lost.",
+  "I had three chairs in my house: one for solitude, two for friendship, three for society.",
+  "I learned this, at least, by my experiment: that if one advances confidently in the direction of his dreams.",
+  "Live the life you have imagined.",
+  "What is called genius is the abundance of life and health.",
+  "Time is but the stream I go a-fishing in.",
+  "Life consists with wildness. The most alive is the wildest.",
+  "Not all those who wander are lost.",
+  "The world is not in your books and maps, it is out there.",
+  "I am old, Gandalf. I don't look it, but I am beginning to feel it in my heart of hearts.",
+  "All we have to decide is what to do with the time that is given to us.",
+  "Even the smallest person can change the course of history.",
+  "Faithless is he that says farewell when the road darkens.",
+  "I will not say: do not weep; for not all tears are an evil.",
+  "May it be a light for you in dark places, when all other lights go out.",
+  "Deeds will not be less valiant because they are unpraised.",
+  "Courage is found in unlikely places.",
+  "The world is full of life and I find it hopeful.",
+  "Do not be too eager to deal out death in judgment.",
+  "I do not love the bright sword for its sharpness, nor the arrow for its swiftness.",
+  "War must be, while we defend our lives against a destroyer who would devour all; but I do not love the bright sword for its sharpness.",
+  "There is some good in this world, and it's worth fighting for.",
+  "It is useless to meet revenge with revenge: it will heal nothing.",
+  "The treacherous are ever distrustful.",
+  "Deep roots are not reached by the frost.",
+  "I would rather spend one lifetime with you, than face all the ages of this world alone.",
+  "It is not our part to master all the tides of the world, but to do what is in us for the succour of those years.",
+  "The fellowship of the ring.",
+  "One ring to rule them all, one ring to find them.",
+  "In the land of Mordor where the shadows lie.",
+  "My precious.",
+  "I am no man.",
+  "And with that, even as it was in my heart to slay them, I found I had not the heart to do it.",
+  "I will take the ring, though I do not know the way.",
+  "Fly, you fools!",
+  "You shall not pass!",
+  "The grey rain-curtain turned all to silver glass and was rolled back, and he beheld white shores and beyond them a far green country.",
+  "End? No, the journey doesn't end here.",
+  "Bilbo Baggins. I'm looking for someone to share in an adventure that I am arranging.",
+  "Go back? No good at all! Go sideways? Impossible! Go forward? Only thing to do!",
+  "Never laugh at live dragons.",
+  "If more of us valued food and cheer and song above hoarded gold, it would be a merrier world.",
+  "It does not do to leave a live dragon out of your calculations.",
+  "Roads go ever ever on, over rock and under tree.",
+  "I have often thought of you, I have often wished to know you.",
+  "Whatever our souls are made of, his and mine are the same.",
+  "I am no bird; and no net ensnares me.",
+  "I would always rather be happy than dignified.",
+  "Reader, I married him.",
+  "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+  "It is a truth universally acknowledged, that a single woman in possession of no fortune must be in want of a husband.",
+  "Think only of the past as its remembrance gives you pleasure.",
+  "Your defect is a propensity to hate everybody.",
+  "And yours, is willfully to misunderstand them.",
+  "I declare after all there is no enjoyment like reading!",
+  "I could not have parted with you, my Lizzy, to anyone less worthy.",
+  "There are few people whom I really love, and still fewer of whom I think well.",
+  "A lady's imagination is very rapid; it jumps from admiration to love, from love to matrimony in a moment.",
+  "To be fond of dancing was a certain step towards falling in love.",
+  "You must allow me to tell you how ardently I admire and love you.",
+  "I am afraid, Mr. Darcy, that this adventure has rather exposed your manners to your friends.",
+  "Till this moment I never knew myself.",
+  "An unhappy alternative is before you, Elizabeth.",
+  "I know you could be neither happy nor respectable, unless you truly esteemed your husband.",
+  "Vanity and pride are different things, though the words are often used synonymously.",
+  "No, I never saw him. He is gone into the army first; and then, there he is.",
+  "It is a truth universally acknowledged, that no man in possession of a good fortune needs a woman at all.",
+];
+
+// Panel quotes (subset for the rotating left panel)
+const PANEL_QUOTES = [
+  { text: "Strangers pass. Conversations stay.", source: "Chapters" },
+  { text: "The most important things are the hardest things to say.", source: "Stephen King" },
+  { text: "We write to taste life twice, in the moment and in retrospect.", source: "Anaïs Nin" },
+  { text: "A reader lives a thousand lives before he dies.", source: "George R.R. Martin" },
+  { text: "The world is a book, and those who do not travel read only one page.", source: "Saint Augustine" },
+  { text: "I have always imagined that Paradise will be a kind of library.", source: "Jorge Luis Borges" },
+  { text: "One must always be careful of bookshelves.", source: "Cassandra Clare" },
+  { text: "There is no greater agony than bearing an untold story inside you.", source: "Maya Angelou" },
+  { text: "We are all strangers until we aren't.", source: "Chapters" },
+];
+
+// ─── State ─────────────────────────────────────────────────────────────────────
+
+let currentLine = '';
+let captchaPassed = false;
+let panelQuoteIdx = 0;
+let authResult = null;
+
+// ─── Panel quote rotation ──────────────────────────────────────────────────────
+
+function rotatePanelQuote() {
+  const q = PANEL_QUOTES[panelQuoteIdx % PANEL_QUOTES.length];
+  document.getElementById('panelQuote').textContent = q.text;
+  document.getElementById('panelSource').textContent = '— ' + q.source;
+  panelQuoteIdx++;
+}
+
+rotatePanelQuote();
+setInterval(rotatePanelQuote, 8000);
+
+// ─── Tabs ──────────────────────────────────────────────────────────────────────
+
+function switchTab(tab) {
+  document.getElementById('tab-join').classList.toggle('active', tab === 'join');
+  document.getElementById('tab-enter').classList.toggle('active', tab === 'enter');
+  document.getElementById('form-join').style.display = tab === 'join' ? 'block' : 'none';
+  document.getElementById('form-enter').style.display = tab === 'enter' ? 'block' : 'none';
+  document.getElementById('successScreen').classList.remove('show');
+  clearErrors();
+}
+
+// ─── Captcha ───────────────────────────────────────────────────────────────────
+
+function pickLine() {
+  return LINES[Math.floor(Math.random() * LINES.length)];
+}
+
+function newCaptcha() {
+  captchaPassed = false;
+  currentLine = pickLine();
+  renderCaptchaChars(currentLine, '');
+  document.getElementById('captchaInput').value = '';
+  document.getElementById('captchaProgress').style.width = '0%';
+  document.getElementById('captchaProgress').classList.remove('complete');
+  document.getElementById('captchaStatus').textContent = '';
+  document.getElementById('captchaStatus').className = 'captcha-status';
+  document.getElementById('captchaCheck').classList.remove('show');
+  document.getElementById('captchaInput').classList.remove('success', 'error');
+
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  setTimeout(() => btn.classList.remove('spinning'), 400);
+}
+
+function renderCaptchaChars(line, typed) {
+  const display = document.getElementById('captchaDisplay');
+  let html = '';
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    const typedChar = typed[i];
+    let cls = 'captcha-char untyped';
+    if (typedChar !== undefined) {
+      cls = 'captcha-char ' + (typedChar === char ? 'correct' : 'wrong');
+    }
+    const escaped = char === ' ' ? '&nbsp;' : char.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    html += `<span class="${cls}">${escaped}</span>`;
+  }
+  display.innerHTML = html;
+}
+
+function checkCaptcha() {
+  const typed = document.getElementById('captchaInput').value;
+  renderCaptchaChars(currentLine, typed);
+
+  const total = currentLine.length;
+  const correct = typed.split('').filter((c, i) => c === currentLine[i]).length;
+  const progress = Math.min(100, (typed.length / total) * 100);
+  document.getElementById('captchaProgress').style.width = progress + '%';
+
+  const statusEl = document.getElementById('captchaStatus');
+  const checkIcon = document.getElementById('captchaCheck');
+  const input = document.getElementById('captchaInput');
+
+  if (typed === currentLine) {
+    captchaPassed = true;
+    document.getElementById('captchaProgress').style.width = '100%';
+    document.getElementById('captchaProgress').classList.add('complete');
+    statusEl.textContent = '✓ Perfect. You may proceed.';
+    statusEl.className = 'captcha-status ok';
+    checkIcon.classList.add('show');
+    input.classList.add('success');
+    input.classList.remove('error');
+  } else if (typed.length > 0 && typed.length === currentLine.length) {
+    captchaPassed = false;
+    statusEl.textContent = 'Not quite. Keep going or refresh for a new line.';
+    statusEl.className = 'captcha-status err';
+    input.classList.add('error');
+    input.classList.remove('success');
+  } else {
+    captchaPassed = false;
+    statusEl.textContent = '';
+    statusEl.className = 'captcha-status';
+    checkIcon.classList.remove('show');
+    input.classList.remove('success', 'error');
+  }
+}
+
+// ─── Validation ────────────────────────────────────────────────────────────────
+
+function validateUsername() {
+  const val = document.getElementById('reg-username').value;
+  const ok = val.length >= 3 && val.length <= 20 && /^[a-zA-Z0-9_]+$/.test(val);
+  document.getElementById('reg-username').className = val.length === 0 ? '' : (ok ? 'success' : 'error');
+}
+
+function validatePassword() {
+  const val = document.getElementById('reg-password').value;
+  document.getElementById('reg-password').className = val.length === 0 ? '' : (val.length >= 6 ? 'success' : 'error');
+}
+
+function clearErrors() {
+  document.getElementById('reg-error').classList.remove('show');
+  document.getElementById('log-error').classList.remove('show');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// ─── Register ──────────────────────────────────────────────────────────────────
+
+async function register() {
+  clearErrors();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+
+  if (!username) return showError('reg-error', 'Username is required.');
+  if (!/^[a-zA-Z0-9_]+$/.test(username)) return showError('reg-error', 'Only letters, numbers and underscores.');
+  if (username.length < 3) return showError('reg-error', 'Username must be at least 3 characters.');
+  if (password.length < 6) return showError('reg-error', 'Password must be at least 6 characters.');
+  if (!captchaPassed) return showError('reg-error', 'Please complete the captcha first.');
+
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Creating account...';
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showError('reg-error', data.error || 'Something went wrong.');
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.textContent = 'Create account';
+      return;
+    }
+
+    authResult = data;
+    localStorage.setItem('chapters_token', data.token);
+    localStorage.setItem('chapters_username', data.username);
+    showSuccess(data.username, true);
+
+  } catch (e) {
+    showError('reg-error', 'Connection error. Is the server running?');
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'Create account';
+  }
+}
+
+// ─── Login ────────────────────────────────────────────────────────────────────
+
+async function login() {
+  clearErrors();
+  const username = document.getElementById('log-username').value.trim();
+  const password = document.getElementById('log-password').value;
+
+  if (!username || !password) return showError('log-error', 'Username and password required.');
+
+  const btn = document.getElementById('log-btn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Signing in...';
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showError('log-error', data.error || 'Something went wrong.');
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.textContent = 'Enter';
+      return;
+    }
+
+    authResult = data;
+    localStorage.setItem('chapters_token', data.token);
+    localStorage.setItem('chapters_username', data.username);
+    showSuccess(data.username, false);
+
+  } catch (e) {
+    showError('log-error', 'Connection error. Is the server running?');
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'Enter';
+  }
+}
+
+// ─── Success ──────────────────────────────────────────────────────────────────
+
+function showSuccess(username, isNew) {
+  document.getElementById('form-join').style.display = 'none';
+  document.getElementById('form-enter').style.display = 'none';
+  document.getElementById('successTitle').textContent = isNew
+    ? `Welcome, ${username}.`
+    : `Welcome back, ${username}.`;
+  document.getElementById('successSub').textContent = isNew
+    ? 'Your anthology begins now.'
+    : 'Your chapters are waiting.';
+  document.getElementById('successScreen').classList.add('show');
+}
+
+function enterApp() {
+  window.location.href = '/';
+}
+
+// ─── Init captcha ─────────────────────────────────────────────────────────────
+
+newCaptcha();
+
+// Check if already logged in — redirect
+(async () => {
+  const token = localStorage.getItem('chapters_token');
+  if (token) {
+    try {
+      const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (res.ok) window.location.href = '/';
+    } catch {}
+  }
+})();
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement.tagName !== 'INPUT') return;
+  if (e.key === 'Enter' && document.getElementById('form-join').style.display !== 'none') {
+    if (document.activeElement.id !== 'captchaInput') register();
+  }
+  if (e.key === 'Enter' && document.getElementById('form-enter').style.display !== 'none') login();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chapters — Strangers pass. Conversations stay.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// Auth guard — redirect to /auth.html if no token
+(function() {
+  const token = localStorage.getItem('chapters_token');
+  if (!token) { window.location.href = '/auth.html'; }
+})();
+</script>
+<style>
+/* ─── Reset & Root ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #0b0906;
+  --surface:   #141008;
+  --surface2:  #1e1810;
+  --surface3:  #261f16;
+  --border:    #2e251a;
+  --border2:   #3d3025;
+  --amber:     #c9a96e;
+  --amber2:    #e8c88a;
+  --amber-dim: #7a6040;
+  --cream:     #ede3d4;
+  --cream-dim: #b8a890;
+  --muted:     #6b5d4f;
+  --muted2:    #4a3f35;
+  --you:       #8fb8a8;
+  --you-dim:   #5a8070;
+  --stranger:  #c9a96e;
+  --danger:    #c0613a;
+  --glow:      rgba(201, 169, 110, 0.15);
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Lora', Georgia, serif;
+  background: var(--bg);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+/* ─── App Shell ─────────────────────────────────────────────────────────────── */
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Grain overlay */
+#app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.6;
+}
+
+/* Ambient light */
+#app::after {
+  content: '';
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(201, 169, 110, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Views ──────────────────────────────────────────────────────────────────── */
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  z-index: 1;
+}
+
+.view.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+.view.slide-up {
+  transform: translateY(20px);
+}
+
+/* ─── Top Bar ────────────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--cream);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.logo:hover { color: var(--amber); }
+
+.logo em {
+  font-style: italic;
+  color: var(--amber);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.online-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.online-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--amber-dim);
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; box-shadow: 0 0 6px var(--amber); }
+}
+
+.btn-history {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+}
+
+.btn-history:hover {
+  border-color: var(--amber-dim);
+  color: var(--amber);
+}
+
+/* ─── LANDING VIEW ───────────────────────────────────────────────────────────── */
+#view-landing {
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.landing-inner {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+
+.landing-chapter-mark {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--amber-dim);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.landing-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 8vw, 64px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  color: var(--cream);
+}
+
+.landing-title em {
+  font-style: italic;
+  color: var(--amber);
+  display: block;
+}
+
+.landing-divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber-dim), transparent);
+}
+
+.landing-tagline {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--cream-dim);
+  font-style: italic;
+  max-width: 360px;
+}
+
+.landing-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+
+.rule-icon { color: var(--amber-dim); font-size: 14px; }
+
+.btn-find {
+  padding: 18px 56px;
+  background: transparent;
+  border: 1px solid var(--amber-dim);
+  color: var(--amber);
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-style: italic;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-find::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201, 169, 110, 0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-find:hover {
+  border-color: var(--amber);
+  box-shadow: 0 0 40px rgba(201, 169, 110, 0.2), inset 0 0 40px rgba(201, 169, 110, 0.05);
+  transform: translateY(-1px);
+}
+
+.btn-find:hover::before { opacity: 1; }
+.btn-find:active { transform: translateY(0); }
+
+/* ─── WAITING VIEW ───────────────────────────────────────────────────────────── */
+#view-waiting {
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+}
+
+.waiting-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.waiting-orb {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 1px solid var(--border2);
+  position: relative;
+  animation: orbit-spin 4s linear infinite;
+}
+
+.waiting-orb::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--amber-dim);
+  border-top-color: var(--amber);
+  animation: orbit-spin 2s linear infinite reverse;
+}
+
+.waiting-orb::after {
+  content: '✦';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  color: var(--amber-dim);
+  animation: orbit-spin 4s linear infinite reverse;
+}
+
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+.waiting-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-style: italic;
+  color: var(--cream-dim);
+}
+
+.waiting-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.waiting-dots span {
+  animation: dot-blink 1.4s ease-in-out infinite;
+  opacity: 0;
+}
+.waiting-dots span:nth-child(2) { animation-delay: 0.2s; }
+.waiting-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dot-blink {
+  0%, 80%, 100% { opacity: 0; }
+  40% { opacity: 1; }
+}
+
+.btn-cancel {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 10px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.btn-cancel:hover { border-color: var(--border2); color: var(--cream-dim); }
+
+/* ─── CHAT VIEW ──────────────────────────────────────────────────────────────── */
+#view-chat {
+  overflow: hidden;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+
+.chapter-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chapter-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--amber-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.chapter-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.chat-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.chat-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.btn-leave {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted2);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 7px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.btn-leave:hover { border-color: var(--danger); color: var(--danger); }
+
+/* Messages */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.messages::-webkit-scrollbar { width: 3px; }
+.messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* System messages */
+.msg-system {
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: fade-in 0.4s ease;
+}
+
+.msg-system::before, .msg-system::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Chat bubbles */
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 65%;
+  animation: msg-appear 0.3s ease;
+}
+
+@keyframes msg-appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg.you { align-self: flex-end; align-items: flex-end; }
+.msg.stranger { align-self: flex-start; align-items: flex-start; }
+
+.msg-who {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 0 4px;
+}
+
+.msg.you .msg-who { color: var(--you-dim); }
+.msg.stranger .msg-who { color: var(--amber-dim); }
+
+.msg-bubble {
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: break-word;
+  position: relative;
+}
+
+.msg.you .msg-bubble {
+  background: var(--surface3);
+  border: 1px solid #3a5248;
+  color: var(--cream);
+  border-radius: 14px 14px 4px 14px;
+}
+
+.msg.stranger .msg-bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--cream);
+  border-radius: 14px 14px 14px 4px;
+}
+
+.msg-time {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted2);
+  padding: 0 4px;
+}
+
+/* Typing */
+.typing-bubble {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 14px 18px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 14px 14px 14px 4px;
+  align-self: flex-start;
+  animation: msg-appear 0.3s ease;
+}
+
+.typing-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--amber-dim);
+  animation: typing-bounce 1.3s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(1); }
+  30% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Input */
+.chat-input-area {
+  border-top: 1px solid var(--border);
+  padding: 20px 32px;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.input-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 56px 13px 16px;
+  color: var(--cream);
+  font-family: 'Lora', serif;
+  font-size: 15px;
+  resize: none;
+  outline: none;
+  min-height: 50px;
+  max-height: 120px;
+  line-height: 1.5;
+  transition: border-color 0.2s;
+}
+
+textarea::placeholder { color: var(--muted2); font-style: italic; }
+textarea:focus { border-color: var(--amber-dim); }
+
+.word-count-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 13px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted2);
+  pointer-events: none;
+  transition: color 0.2s;
+}
+
+.word-count-badge.warn { color: #c9882e; }
+.word-count-badge.over { color: var(--danger); }
+
+.btn-send {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--amber);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-send:hover {
+  background: var(--surface3);
+  border-color: var(--amber-dim);
+  box-shadow: 0 0 20px rgba(201, 169, 110, 0.15);
+}
+
+.btn-send:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+.input-hint {
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted2);
+  margin-top: 10px;
+  letter-spacing: 0.5px;
+}
+
+/* Stranger left overlay */
+.stranger-left-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 9, 6, 0.88);
+  backdrop-filter: blur(12px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+  z-index: 50;
+  padding: 32px;
+}
+
+.stranger-left-overlay.show { display: flex; }
+
+.left-icon {
+  font-size: 40px;
+  animation: fade-in 0.5s ease;
+}
+
+.left-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-style: italic;
+  color: var(--cream);
+  animation: fade-in 0.5s ease 0.1s both;
+}
+
+.left-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  animation: fade-in 0.5s ease 0.2s both;
+}
+
+.left-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  animation: fade-in 0.5s ease 0.3s both;
+}
+
+/* ─── HISTORY VIEW ───────────────────────────────────────────────────────────── */
+#view-history {
+  overflow: hidden;
+}
+
+.history-header {
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.history-title-block {}
+
+.history-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--amber-dim);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.history-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.btn-back {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: color 0.2s;
+  padding: 4px 0;
+}
+
+.btn-back:hover { color: var(--amber); }
+
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 80px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.history-empty-icon {
+  font-size: 36px;
+  color: var(--muted2);
+}
+
+.history-empty-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.history-empty-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted2);
+  letter-spacing: 0.5px;
+}
+
+.chapter-card {
+  display: flex;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  animation: fade-in 0.3s ease;
+  align-items: flex-start;
+}
+
+.chapter-card:last-child { border-bottom: none; }
+.chapter-card:hover .chapter-card-inner { opacity: 0.85; }
+.chapter-card:hover .chapter-arrow { color: var(--amber); opacity: 1; }
+
+.chapter-num-col {
+  flex-shrink: 0;
+  width: 56px;
+  text-align: right;
+}
+
+.chapter-roman {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--amber-dim);
+  line-height: 1;
+}
+
+.chapter-card-inner {
+  flex: 1;
+  transition: opacity 0.2s;
+}
+
+.chapter-date {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.chapter-preview {
+  font-size: 15px;
+  color: var(--cream-dim);
+  line-height: 1.5;
+  font-style: italic;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted2);
+  letter-spacing: 0.3px;
+}
+
+.chapter-arrow {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--muted2);
+  opacity: 0.5;
+  transition: all 0.2s;
+  padding-top: 6px;
+}
+
+/* ─── CHAPTER READER VIEW ────────────────────────────────────────────────────── */
+#view-chapter {
+  overflow: hidden;
+}
+
+.reader-header {
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reader-chapter-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.reader-chapter-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--amber-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.reader-chapter-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.reader-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+
+.reader-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 36px 32px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reader-end-note {
+  text-align: center;
+  padding: 32px 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.reader-end-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.reader-end-line {
+  width: 100px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), transparent);
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────────────────── */
+.btn-primary {
+  padding: 14px 36px;
+  background: transparent;
+  border: 1px solid var(--amber-dim);
+  color: var(--amber);
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-style: italic;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary:hover {
+  border-color: var(--amber);
+  box-shadow: 0 0 30px rgba(201, 169, 110, 0.2);
+}
+
+.btn-secondary {
+  padding: 14px 36px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.btn-secondary:hover { border-color: var(--border2); color: var(--cream-dim); }
+
+/* ─── Utility ────────────────────────────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .topbar { padding: 16px 20px; }
+  .messages, .chat-input-area, .history-list, .reader-messages { padding-left: 20px; padding-right: 20px; }
+  .msg { max-width: 85%; }
+  .chat-header { padding: 12px 20px; }
+  .history-header { padding: 20px 20px 16px; }
+  .reader-header { padding: 16px 20px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ─── Topbar ──────────────────────────────────────────────────────────── -->
+  <div class="topbar" id="topbar">
+    <div class="logo" onclick="goHome()">Chap<em>ters</em></div>
+    <div class="topbar-right">
+      <div class="online-badge">
+        <div class="online-dot"></div>
+        <span id="onlineCount">—</span> online
+      </div>
+      <span id="usernameLabel" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber-dim);letter-spacing:1px;"></span>
+      <button class="btn-history" onclick="showHistory()">My Chapters ↗</button>
+      <button class="btn-history" onclick="logout()" style="color:var(--muted2);border-color:var(--border);">↩ Sign out</button>
+    </div>
+  </div>
+
+  <!-- ─── Landing ────────────────────────────────────────────────────────── -->
+  <div class="view" id="view-landing">
+    <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; z-index:1;">
+      <div class="landing-inner">
+        <div class="landing-chapter-mark">✦ &nbsp; an anthology of strangers &nbsp; ✦</div>
+        <div class="landing-title">
+          Strangers pass.<br />
+          <em>Conversations stay.</em>
+        </div>
+        <div class="landing-divider"></div>
+        <p class="landing-tagline">
+          You meet a stranger. You talk. They leave.<br />
+          But the conversation becomes a chapter — yours forever.
+        </p>
+        <div class="landing-rules">
+          <div class="rule"><span class="rule-icon">✦</span> Anonymous. No names, no traces.</div>
+          <div class="rule"><span class="rule-icon">✦</span> 30-word limit per message.</div>
+          <div class="rule"><span class="rule-icon">✦</span> Every chat saved as a chapter.</div>
+          <div class="rule"><span class="rule-icon">✦</span> Leave anytime. The words remain.</div>
+        </div>
+        <button class="btn-find" onclick="findStranger()">Find a stranger</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Waiting ─────────────────────────────────────────────────────────── -->
+  <div class="view hidden" id="view-waiting">
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; position:relative; z-index:1;">
+      <div class="waiting-inner">
+        <div class="waiting-orb"></div>
+        <div class="waiting-title">Looking for someone<span class="waiting-dots"><span>.</span><span>.</span><span>.</span></span></div>
+        <div class="waiting-sub">Searching for a stranger to begin a new chapter</div>
+      </div>
+      <button class="btn-cancel" onclick="cancelSearch()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ─── Chat ────────────────────────────────────────────────────────────── -->
+  <div class="view hidden" id="view-chat" style="position:relative;">
+    <div class="chat-header">
+      <div class="chapter-badge">
+        <div class="chapter-label">Chapter</div>
+        <div class="chapter-num" id="chatChapterNum">—</div>
+      </div>
+      <div class="chat-status">
+        <div class="chat-status-dot"></div>
+        <span id="chatStatusText">Connected to a stranger</span>
+      </div>
+      <button class="btn-leave" onclick="leaveChat()">Leave chapter</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="chat-input-area">
+      <div class="input-row">
+        <div class="input-wrapper">
+          <textarea
+            id="msgInput"
+            placeholder="Write something..."
+            rows="1"
+            oninput="onInput()"
+            onkeydown="onKeydown(event)"
+          ></textarea>
+          <span class="word-count-badge" id="wordBadge">0 / 30</span>
+        </div>
+        <button class="btn-send" id="sendBtn" onclick="sendMessage()" title="Send" disabled>→</button>
+      </div>
+      <div class="input-hint">Enter to send &nbsp;·&nbsp; Shift+Enter for new line &nbsp;·&nbsp; 30 words per message</div>
+    </div>
+
+    <!-- Stranger left overlay -->
+    <div class="stranger-left-overlay" id="strangerLeftOverlay">
+      <div class="left-icon">✦</div>
+      <div class="left-title">The stranger has gone.</div>
+      <div class="left-sub">This chapter has been saved to your collection.</div>
+      <div class="left-actions">
+        <button class="btn-secondary" onclick="goHome()">Go home</button>
+        <button class="btn-primary" onclick="findStranger()">Find another</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── History ─────────────────────────────────────────────────────────── -->
+  <div class="view hidden slide-up" id="view-history">
+    <div class="history-header">
+      <div class="history-title-block">
+        <div class="history-label">Your anthology</div>
+        <div class="history-title">My Chapters</div>
+      </div>
+      <button class="btn-back" onclick="goHome()">← Back</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">
+        <div class="history-empty-icon">✦</div>
+        <div class="history-empty-text">No chapters yet.</div>
+        <div class="history-empty-sub">Your conversations with strangers will live here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Chapter Reader ──────────────────────────────────────────────────── -->
+  <div class="view hidden slide-up" id="view-chapter">
+    <div class="reader-header">
+      <div class="reader-chapter-info">
+        <div class="reader-chapter-label">Chapter</div>
+        <div class="reader-chapter-num" id="readerChapterNum">—</div>
+      </div>
+      <div class="reader-meta" id="readerMeta">—</div>
+      <button class="btn-back" onclick="showHistory()">← My Chapters</button>
+    </div>
+    <div class="reader-messages" id="readerMessages"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+
+const STATE = {
+  view: 'landing',
+  history: [],
+  currentChapter: null,
+  connected: false,
+  typingTimeout: null
+};
+
+// Auth
+const TOKEN = localStorage.getItem('chapters_token');
+const USERNAME = localStorage.getItem('chapters_username') || '';
+(function() {
+  const label = document.getElementById('usernameLabel');
+  if (label && USERNAME) label.textContent = USERNAME;
+})();
+function logout() {
+  localStorage.removeItem('chapters_token');
+  localStorage.removeItem('chapters_username');
+  window.location.href = '/auth.html';
+}
+
+// ─── Socket ─────────────────────────────────────────────────────────────────
+
+const socket = io();
+
+socket.on('connect', () => {
+  socket.emit('auth', { token: TOKEN });
+});
+
+socket.on('auth_error', () => {
+  localStorage.removeItem('chapters_token');
+  window.location.href = '/auth.html';
+});
+
+socket.on('authed', ({ username }) => { /* confirmed */ });
+
+socket.on('online_count', count => {
+  document.getElementById('onlineCount').textContent = count;
+});
+
+socket.on('history', history => {
+  STATE.history = history;
+  if (STATE.view === 'history') renderHistory();
+});
+
+socket.on('waiting', () => {
+  showView('waiting');
+});
+
+socket.on('matched', ({ chapter }) => {
+  STATE.currentChapter = chapter;
+  STATE.connected = true;
+  document.getElementById('chatChapterNum').textContent = toRoman(chapter);
+  document.getElementById('chatStatusText').textContent = 'Connected to a stranger';
+  document.getElementById('strangerLeftOverlay').classList.remove('show');
+  clearMessages();
+  addSystemMsg('A new chapter begins.');
+  showView('chat');
+  document.getElementById('msgInput').focus();
+});
+
+socket.on('message', ({ content }) => {
+  addMessage('stranger', content);
+});
+
+socket.on('message_sent', ({ content }) => {
+  addMessage('you', content);
+});
+
+socket.on('stranger_typing', () => {
+  showTyping();
+});
+
+socket.on('stranger_stop_typing', () => {
+  hideTyping();
+});
+
+socket.on('stranger_left', () => {
+  STATE.connected = false;
+  hideTyping();
+  addSystemMsg('The stranger has closed the chapter.');
+  document.getElementById('strangerLeftOverlay').classList.add('show');
+});
+
+socket.on('search_cancelled', () => {
+  showView('landing');
+});
+
+// ─── Views ──────────────────────────────────────────────────────────────────
+
+function showView(name) {
+  const views = ['landing', 'waiting', 'chat', 'history', 'chapter'];
+  views.forEach(v => {
+    const el = document.getElementById('view-' + v);
+    if (v === name) {
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+  STATE.view = name;
+}
+
+function goHome() {
+  showView('landing');
+}
+
+function showHistory() {
+  renderHistory();
+  showView('history');
+}
+
+function openChapter(chapter) {
+  renderChapter(chapter);
+  showView('chapter');
+}
+
+// ─── History ────────────────────────────────────────────────────────────────
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  const history = STATE.history;
+
+  if (!history || history.length === 0) {
+    list.innerHTML = `
+      <div class="history-empty">
+        <div class="history-empty-icon">✦</div>
+        <div class="history-empty-text">No chapters yet.</div>
+        <div class="history-empty-sub">Your conversations with strangers will live here.</div>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = history.map((conv, i) => {
+    const date = formatDate(conv.startedAt);
+    const duration = conv.endedAt
+      ? formatDuration(conv.endedAt - conv.startedAt)
+      : 'Ongoing';
+    const preview = conv.preview
+      ? (conv.preview.length > 60 ? conv.preview.slice(0, 60) + '…' : conv.preview)
+      : 'No messages';
+
+    return `
+      <div class="chapter-card" onclick='openChapterById("${conv.id}")'>
+        <div class="chapter-num-col">
+          <div class="chapter-roman">${toRoman(conv.chapter)}</div>
+        </div>
+        <div class="chapter-card-inner">
+          <div class="chapter-date">${date}</div>
+          <div class="chapter-preview">"${escHtml(preview)}"</div>
+          <div class="chapter-meta">${conv.messageCount} messages &nbsp;·&nbsp; ${duration}</div>
+        </div>
+        <div class="chapter-arrow">›</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openChapterById(id) {
+  const chapter = STATE.history.find(c => c.id === id);
+  if (chapter) openChapter(chapter);
+}
+
+function renderChapter(chapter) {
+  document.getElementById('readerChapterNum').textContent = toRoman(chapter.chapter);
+  document.getElementById('readerMeta').textContent =
+    formatDate(chapter.startedAt) + ' · ' + chapter.messageCount + ' messages';
+
+  const container = document.getElementById('readerMessages');
+  container.innerHTML = '';
+
+  if (!chapter.messages || chapter.messages.length === 0) {
+    container.innerHTML = `<div style="text-align:center; color:var(--muted); font-style:italic; padding:48px 0; font-family:'Playfair Display',serif;">No messages in this chapter.</div>`;
+    return;
+  }
+
+  chapter.messages.forEach(msg => {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + msg.sender;
+    wrap.innerHTML = `
+      <div class="msg-who">${msg.sender === 'you' ? 'You' : 'Stranger'}</div>
+      <div class="msg-bubble">${escHtml(msg.content)}</div>
+      <div class="msg-time">${formatTime(msg.sentAt)}</div>
+    `;
+    container.appendChild(wrap);
+  });
+
+  // End note
+  const endNote = document.createElement('div');
+  endNote.className = 'reader-end-note';
+  endNote.innerHTML = `
+    <div class="reader-end-line"></div>
+    <div class="reader-end-mark">End of Chapter ${toRoman(chapter.chapter)}</div>
+    <div class="reader-end-line"></div>
+  `;
+  container.appendChild(endNote);
+}
+
+// ─── Chat ───────────────────────────────────────────────────────────────────
+
+function findStranger() {
+  showView('waiting');
+  socket.emit('find_stranger');
+}
+
+function cancelSearch() {
+  socket.emit('cancel_search');
+}
+
+function leaveChat() {
+  socket.emit('leave_chat');
+  STATE.connected = false;
+  addSystemMsg('You closed the chapter.');
+  document.getElementById('strangerLeftOverlay').classList.add('show');
+}
+
+function clearMessages() {
+  document.getElementById('messages').innerHTML = '';
+}
+
+function addSystemMsg(text) {
+  const msgs = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'msg-system';
+  el.textContent = text;
+  msgs.appendChild(el);
+  scrollToBottom();
+}
+
+function addMessage(who, content) {
+  hideTyping();
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + who;
+  wrap.innerHTML = `
+    <div class="msg-who">${who === 'you' ? 'You' : 'Stranger'}</div>
+    <div class="msg-bubble">${escHtml(content)}</div>
+    <div class="msg-time">${formatTime(Date.now())}</div>
+  `;
+  msgs.appendChild(wrap);
+  scrollToBottom();
+}
+
+let typingEl = null;
+
+function showTyping() {
+  if (typingEl) return;
+  const msgs = document.getElementById('messages');
+  typingEl = document.createElement('div');
+  typingEl.className = 'typing-bubble';
+  typingEl.innerHTML = `
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+  `;
+  msgs.appendChild(typingEl);
+  scrollToBottom();
+}
+
+function hideTyping() {
+  if (typingEl) {
+    typingEl.remove();
+    typingEl = null;
+  }
+}
+
+function scrollToBottom() {
+  const msgs = document.getElementById('messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ─── Input ──────────────────────────────────────────────────────────────────
+
+function countWords(text) {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function onInput() {
+  const text = document.getElementById('msgInput').value;
+  const words = text.trim() ? countWords(text) : 0;
+  const badge = document.getElementById('wordBadge');
+  const sendBtn = document.getElementById('sendBtn');
+
+  badge.textContent = words + ' / 30';
+  badge.className = 'word-count-badge' + (words > 30 ? ' over' : words >= 25 ? ' warn' : '');
+  sendBtn.disabled = words === 0 || words > 30 || !STATE.connected;
+
+  // Typing indicator
+  if (STATE.connected && words > 0) {
+    socket.emit('typing');
+    clearTimeout(STATE.typingTimeout);
+    STATE.typingTimeout = setTimeout(() => socket.emit('stop_typing'), 2000);
+  } else {
+    socket.emit('stop_typing');
+  }
+
+  // Auto-resize
+  const ta = document.getElementById('msgInput');
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+}
+
+function onKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text || !STATE.connected) return;
+  if (countWords(text) > 30) return;
+
+  socket.emit('message', { content: text });
+  input.value = '';
+  input.style.height = 'auto';
+  onInput();
+  clearTimeout(STATE.typingTimeout);
+  socket.emit('stop_typing');
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function toRoman(num) {
+  if (!num || num < 1) return '—';
+  const vals = [1000,900,500,400,100,90,50,40,10,9,5,4,1];
+  const syms = ['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I'];
+  let result = '';
+  let n = num;
+  vals.forEach((v, i) => {
+    while (n >= v) { result += syms[i]; n -= v; }
+  });
+  return result;
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDuration(ms) {
+  const mins = Math.floor(ms / 60000);
+  if (mins < 1) return '< 1 min';
+  if (mins < 60) return mins + ' min';
+  return Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+}
+
+function escHtml(text) {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(text));
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>
